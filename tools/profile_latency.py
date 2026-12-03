@@ -75,6 +75,13 @@ def measure_first_enter(tmpdir):
 
 def measure_warm(branch, repeats, tmpdir):
     """Median and worst-case wall-clock for one `verify()` with models resident."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(1) as pool:
+        return pool.submit(_measure_warm, branch, repeats, tmpdir).result()
+
+
+def _measure_warm(branch, repeats, tmpdir):
     import numpy as np
     import torch
 
