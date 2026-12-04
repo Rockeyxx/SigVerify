@@ -92,9 +92,9 @@ refuses a pen signature from a different tablet or system and says so.
 
 ## Theme
 
-On the **Profile** page, **Theme** switches the app between Dark, Light and High
-contrast at once, with no restart. Each member's choice is kept for the next login;
-the login screen always uses Dark.
+On the **Profile** page, **Theme** switches the app between Jade (the default),
+Dark, Tokyo Night and Light at once, with no restart. Each member's choice is kept
+for the next login; the login screen always uses Jade.
 
 ## Backup and restore
 

@@ -1519,9 +1519,10 @@ def _contrast(fg, bg):
     return (high + 0.05) / (low + 0.05)
 
 
-@pytest.mark.parametrize("name", ["Dark", "Light", "High contrast"])
+@pytest.mark.parametrize("name", ["Jade", "Dark", "Tokyo Night", "Light"])
 def test_every_theme_has_every_colour_and_its_text_is_readable(name):
     from src.gui import styles
+    assert list(styles.THEMES) == ["Jade", "Dark", "Tokyo Night", "Light"] and styles.DEFAULT_THEME == "Jade"
     theme = styles.THEMES[name]
     assert theme.keys() == styles.THEMES[styles.DEFAULT_THEME].keys()
     for fg, bg in [("TEXT_LIGHT", "PRIMARY_DARK"), ("TEXT_LIGHT", "PRIMARY"), ("TEXT_MUTED", "PRIMARY_DARK"),
@@ -1559,7 +1560,7 @@ def test_each_member_gets_their_own_theme_back_and_the_login_screen_uses_the_def
     window._handle_logout()
     assert app.styleSheet() == styles.STYLE
     _login(window, "bob", "bob-password-1-long")
-    assert styles.colors == styles.THEMES["Dark"] and window.profile_page.themeBox.currentText() == "Dark"
+    assert styles.colors == styles.THEMES["Jade"] and window.profile_page.themeBox.currentText() == "Jade"
     window._handle_logout()
     _login(window, "alice", "alice-password-1")
     assert app.styleSheet() == styles.stylesheet("Light")

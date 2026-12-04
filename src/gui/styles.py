@@ -6,9 +6,9 @@ a stylesheet must read it when it does so, never copy a colour at import.
 
 from PyQt5.QtWidgets import QApplication
 
-# Keys are roles; the names come from the dark theme (PRIMARY_DARK is the page background in every theme).
+# Keys are roles; the names come from Jade, the first theme (PRIMARY_DARK is the page background in every theme).
 THEMES = {
-    "Dark": {                         # Teal + Ink
+    "Jade": {                         # Teal + Ink, the original
         "PRIMARY_DARK":  "#0B1A17",   # page/window background
         "PRIMARY":       "#122822",   # panel/card background
         "PRIMARY_LIGHT": "#1A362E",   # nested card / hover background
@@ -26,6 +26,44 @@ THEMES = {
         "DANGER_TEXT":   "#7A241F",
         "WARNING":       "#D89A3D",
         "ON_ACCENT":     "#06231C",   # text on primary buttons
+    },
+    "Dark": {                         # neutral charcoal, soft blue accent
+        "PRIMARY_DARK":  "#17181C",
+        "PRIMARY":       "#202227",
+        "PRIMARY_LIGHT": "#2A2D34",
+        "ACCENT":        "#5B9DF9",
+        "ACCENT_HOVER":  "#7AB0FA",
+        "ACCENT_DARK":   "#1E3A5F",
+        "TEXT_LIGHT":    "#E6E8EB",
+        "TEXT_MUTED":    "#9BA1AB",
+        "BORDER":        "#33363D",
+        "SUCCESS":       "#4CC38A",
+        "SUCCESS_BG":    "#173D2B",
+        "SUCCESS_TEXT":  "#7EE2B0",
+        "DANGER":        "#F0706A",
+        "DANGER_BG":     "#4A1D1F",
+        "DANGER_TEXT":   "#FFA8A3",
+        "WARNING":       "#E5B454",
+        "ON_ACCENT":     "#0B1526",
+    },
+    "Tokyo Night": {                  # the Tokyo Night colour scheme (night and storm backgrounds)
+        "PRIMARY_DARK":  "#1A1B26",
+        "PRIMARY":       "#1F2335",
+        "PRIMARY_LIGHT": "#292E42",
+        "ACCENT":        "#7AA2F7",
+        "ACCENT_HOVER":  "#7DCFFF",
+        "ACCENT_DARK":   "#3D59A1",
+        "TEXT_LIGHT":    "#C0CAF5",
+        "TEXT_MUTED":    "#9AA5CE",
+        "BORDER":        "#3B4261",
+        "SUCCESS":       "#9ECE6A",
+        "SUCCESS_BG":    "#9ECE6A",
+        "SUCCESS_TEXT":  "#1A1B26",
+        "DANGER":        "#F7768E",
+        "DANGER_BG":     "#F7768E",
+        "DANGER_TEXT":   "#1A1B26",
+        "WARNING":       "#E0AF68",
+        "ON_ACCENT":     "#1A1B26",
     },
     "Light": {
         "PRIMARY_DARK":  "#F3F7F5",
@@ -46,27 +84,8 @@ THEMES = {
         "WARNING":       "#8F5A00",
         "ON_ACCENT":     "#FFFFFF",
     },
-    "High contrast": {
-        "PRIMARY_DARK":  "#000000",
-        "PRIMARY":       "#0D0D0D",
-        "PRIMARY_LIGHT": "#2B2B2B",
-        "ACCENT":        "#FFD500",
-        "ACCENT_HOVER":  "#FFE45C",
-        "ACCENT_DARK":   "#4D4000",
-        "TEXT_LIGHT":    "#FFFFFF",
-        "TEXT_MUTED":    "#E0E0E0",
-        "BORDER":        "#FFFFFF",
-        "SUCCESS":       "#3DDC84",
-        "SUCCESS_BG":    "#3DDC84",
-        "SUCCESS_TEXT":  "#000000",
-        "DANGER":        "#FF6B6B",
-        "DANGER_BG":     "#FF6B6B",
-        "DANGER_TEXT":   "#000000",
-        "WARNING":       "#FFD500",
-        "ON_ACCENT":     "#000000",
-    },
 }
-DEFAULT_THEME = "Dark"
+DEFAULT_THEME = "Jade"
 colors = dict(THEMES[DEFAULT_THEME])
 _active = DEFAULT_THEME
 
