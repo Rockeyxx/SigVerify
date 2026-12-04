@@ -1358,7 +1358,7 @@ def test_the_login_title_reads_login(empty_db, make_window):
 
 def test_the_side_menu_is_painted_a_different_shade_from_the_page(app):
     from PyQt5.QtGui import QColor
-    from src.gui.styles import PRIMARY, PRIMARY_DARK, STYLE
+    from src.gui.styles import STYLE, colors
     window = QtWidgets.QWidget()                             # as in the app: a child of the styled window
     window.setStyleSheet(STYLE)
     window.resize(600, 700)
@@ -1367,7 +1367,7 @@ def test_the_side_menu_is_painted_a_different_shade_from_the_page(app):
     menu.resize(sidebar.Sidebar.EXPANDED_WIDTH, 700)
     image = window.grab().toImage()
     empty = image.pixelColor(menu.width() // 2, 500)        # between Profile and Logout: background only
-    assert empty == QColor(PRIMARY) and empty != QColor(PRIMARY_DARK)
+    assert empty == QColor(colors["PRIMARY"]) and empty != QColor(colors["PRIMARY_DARK"])
 
 
 def test_login_runs_off_the_gui_thread_and_shows_it_is_working(db, make_window, monkeypatch):
@@ -1496,3 +1496,77 @@ def test_the_login_screen_shows_the_app_version(empty_db, make_window):
     from src.app_version import app_version
     labels = [label.text() for label in make_window().login_screen.findChildren(QtWidgets.QLabel)]
     assert f"Version {app_version()}" in labels
+
+
+# ---- Themes (#70) ----
+
+@pytest.fixture
+def unthemed(app):
+    """A theme test switches the whole app: put it back as the other tests expect (no app stylesheet)."""
+    yield
+    from src.gui import styles
+    styles.apply_theme(styles.DEFAULT_THEME)
+    app.setStyleSheet("")
+
+
+def _contrast(fg, bg):
+    """WCAG contrast ratio of two '#RRGGBB' colours."""
+    def luminance(colour):
+        channels = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    high, low = sorted((luminance(fg), luminance(bg)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+@pytest.mark.parametrize("name", ["Dark", "Light", "High contrast"])
+def test_every_theme_has_every_colour_and_its_text_is_readable(name):
+    from src.gui import styles
+    theme = styles.THEMES[name]
+    assert theme.keys() == styles.THEMES[styles.DEFAULT_THEME].keys()
+    for fg, bg in [("TEXT_LIGHT", "PRIMARY_DARK"), ("TEXT_LIGHT", "PRIMARY"), ("TEXT_MUTED", "PRIMARY_DARK"),
+                   ("TEXT_MUTED", "PRIMARY"), ("ON_ACCENT", "ACCENT"), ("SUCCESS", "PRIMARY_DARK"),
+                   ("DANGER", "PRIMARY_DARK"), ("WARNING", "PRIMARY_DARK"),
+                   ("SUCCESS_TEXT", "SUCCESS_BG"), ("DANGER_TEXT", "DANGER_BG")]:
+        assert _contrast(theme[fg], theme[bg]) >= 4.5, (name, fg, bg)    # WCAG AA for normal text
+    assert theme["SUCCESS_BG"] != theme["DANGER_BG"]                   # Genuine never looks like Forged
+
+
+def test_switching_the_theme_restyles_open_screens_and_painted_widgets(unthemed):
+    from PyQt5.QtGui import QColor
+    from src.gui import styles
+    from src.gui.dashboard_page import ProgressRing
+    from src.gui.password_field import PasswordField
+    menu = sidebar.Sidebar()
+    menu.resize(sidebar.Sidebar.EXPANDED_WIDTH, 700)
+    ring = ProgressRing()
+    field = PasswordField()
+    styles.apply_theme("Light")
+    light = styles.THEMES["Light"]
+    assert menu.grab().toImage().pixelColor(menu.width() // 2, 500) == QColor(light["PRIMARY"])
+    assert ring.grab().toImage().pixelColor(10, 70) == QColor(light["BORDER"])   # left of the empty ring
+    assert field.eye.icon().pixmap(32, 32).toImage().pixelColor(16, 16) == QColor(light["TEXT_MUTED"])   # pupil
+
+
+def test_each_member_gets_their_own_theme_back_and_the_login_screen_uses_the_default(alice_bob, make_window,
+                                                                                    unthemed, app):
+    from src.gui import styles
+    storage.logout()
+    window = make_window()
+    _login(window, "alice", "alice-password-1")
+    window.profile_page.themeBox.setCurrentText("Light")
+    assert app.styleSheet() == styles.stylesheet("Light")
+    window._handle_logout()
+    assert app.styleSheet() == styles.STYLE
+    _login(window, "bob", "bob-password-1-long")
+    assert styles.colors == styles.THEMES["Dark"] and window.profile_page.themeBox.currentText() == "Dark"
+    window._handle_logout()
+    _login(window, "alice", "alice-password-1")
+    assert app.styleSheet() == styles.stylesheet("Light")
+    assert window.profile_page.themeBox.currentText() == "Light"
+
+
+def test_an_unknown_saved_theme_falls_back_to_the_default(db):
+    from src.gui import preferences, styles
+    preferences.remember_theme("alice", "Purple")     # a renamed theme, or a hand-edited preferences.ini
+    assert preferences.theme_for("alice") == styles.DEFAULT_THEME

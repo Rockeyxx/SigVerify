@@ -22,6 +22,7 @@ from src.gui.clients_page import ClientsPage
 from src.gui.employees_page import EmployeesPage, restore_from_backup
 from src.gui.password_field import PasswordField, new_password_helpers
 from src.gui.profile_page import ProfilePage
+from src.gui import preferences, styles
 from src.gui.styles import STYLE
 from src.gui.workers import LoginWorker, WarmUpWorker, wait_for_workers
 import src.gui.storage as storage
@@ -404,6 +405,7 @@ class MainWindow(QMainWindow):
 
     def _show_login(self, notice=""):
         self.current_employee = None
+        styles.apply_theme(styles.DEFAULT_THEME)   # the login screen is nobody's
         self._build_auth_stack()
         self.auth_stack.setCurrentWidget(self.login_screen)
         if notice:
@@ -449,6 +451,7 @@ class MainWindow(QMainWindow):
 
     def _handle_login_success(self, employee: dict):
         self.current_employee = employee
+        styles.apply_theme(preferences.theme_for(employee["username"]))
         self._build_app_stack()
         self.sidebar.set_employee(employee["full_name"], employee["username"])
         self.sidebar.set_company(storage.current_company() or "")

@@ -204,11 +204,11 @@ def test_the_window_uses_the_gui_theme(app):
 
 def test_start_over_is_a_visible_button(app):
     """'ghost' has no background, so Start over read as plain text: it gets the lighter panel colour."""
-    from src.gui.styles import ACCENT, PRIMARY_LIGHT
+    from src.gui.styles import colors
     d = CollectDialog(count=1)
     assert d.btn_restart.property("role") == "secondary"
-    rule = (f'QPushButton[role="secondary"] {{ background-color: {PRIMARY_LIGHT}; '
-            f'border: 1px solid {ACCENT}; }}')
+    rule = (f'QPushButton[role="secondary"] {{ background-color: {colors["PRIMARY_LIGHT"]}; '
+            f'border: 1px solid {colors["ACCENT"]}; }}')
     assert rule in d.styleSheet()
     assert d.done.property("role") == "status-success"
 

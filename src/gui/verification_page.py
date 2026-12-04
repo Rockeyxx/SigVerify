@@ -6,7 +6,7 @@ from PyQt5.QtWidgets import (
     QWidget, QLabel, QLineEdit, QPushButton, QComboBox,
     QVBoxLayout, QFileDialog
 )
-from src.gui.styles import DANGER, PRIMARY_LIGHT, SUCCESS, TEXT_LIGHT
+from src.gui.styles import colors
 from src.gui.workers import VerifyWorker, ConfirmedSigningWorker
 
 import src.gui.storage as storage
@@ -60,14 +60,14 @@ class ScoreBar(QWidget):
         painter.setRenderHint(QPainter.Antialiasing)
         w, h = self.width(), self.height()
         painter.setPen(Qt.NoPen)
-        painter.setBrush(QColor(PRIMARY_LIGHT))
+        painter.setBrush(QColor(colors["PRIMARY_LIGHT"]))
         painter.drawRoundedRect(QRectF(0, 7, w, 8), 4, 4)
         fill = max(0.0, min(100.0, self._score)) / 100.0 * w
-        painter.setBrush(QColor(SUCCESS if self._genuine else DANGER))
+        painter.setBrush(QColor(colors["SUCCESS" if self._genuine else "DANGER"]))
         painter.drawRoundedRect(QRectF(0, 7, fill, 8), 4, 4)
         if self._threshold is not None:
             x = max(0.0, min(100.0, self._threshold)) / 100.0 * w
-            painter.setPen(QPen(QColor(TEXT_LIGHT), 2))
+            painter.setPen(QPen(QColor(colors["TEXT_LIGHT"]), 2))
             painter.drawLine(int(x), 1, int(x), h - 1)
 
 

@@ -6,7 +6,7 @@ from PyQt5.QtGui import QPainter, QPen, QColor, QFont
 from PyQt5.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel, QFrame
 
 import src.gui.storage as storage
-from src.gui.styles import ACCENT, BORDER, TEXT_LIGHT
+from src.gui.styles import colors
 
 
 class ProgressRing(QWidget):
@@ -25,20 +25,20 @@ class ProgressRing(QWidget):
         painter.setRenderHint(QPainter.Antialiasing)
         rect = QRectF(10, 10, self.width() - 20, self.height() - 20)
 
-        bg_pen = QPen(QColor(BORDER))
+        bg_pen = QPen(QColor(colors["BORDER"]))
         bg_pen.setWidth(10)
         bg_pen.setCapStyle(Qt.RoundCap)
         painter.setPen(bg_pen)
         painter.drawArc(rect, 0, 360 * 16)
 
-        progress_pen = QPen(QColor(ACCENT))
+        progress_pen = QPen(QColor(colors["ACCENT"]))
         progress_pen.setWidth(10)
         progress_pen.setCapStyle(Qt.RoundCap)
         painter.setPen(progress_pen)
         span_angle = int(-self.percentage / 100 * 360 * 16)
         painter.drawArc(rect, 90 * 16, span_angle)
 
-        painter.setPen(QColor(TEXT_LIGHT))
+        painter.setPen(QColor(colors["TEXT_LIGHT"]))
         painter.setFont(QFont("Arial", 20, QFont.Bold))
         painter.drawText(rect, Qt.AlignCenter, f"{int(self.percentage)}%")
 
@@ -55,7 +55,7 @@ class StatTile(QFrame):
 
         if icon_text:
             icon_label = QLabel(icon_text)
-            icon_label.setStyleSheet(f"font-size: 16px; color: {ACCENT};")
+            icon_label.setProperty("role", "stat-icon")
             layout.addWidget(icon_label)
 
         self.valueLabel = QLabel("—")

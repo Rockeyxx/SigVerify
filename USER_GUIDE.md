@@ -90,6 +90,12 @@ refuses a pen signature from a different tablet or system and says so.
 4. The app shows **Genuine** or **Forged** with the match score against the
    decision threshold. The score is a similarity, not a probability.
 
+## Theme
+
+On the **Profile** page, **Theme** switches the app between Dark, Light and High
+contrast at once, with no restart. Each member's choice is kept for the next login;
+the login screen always uses Dark.
+
 ## Backup and restore
 
 The owner opens **Members**, clicks **Back Up to a Folder** and picks a folder.
@@ -105,7 +111,8 @@ again afterwards.
 
 The vaults are in the `.sigverify` folder in your home folder
 (`%USERPROFILE%\.sigverify` on Windows, `~/.sigverify` on Linux). Updating or
-uninstalling the app does not touch this folder.
+uninstalling the app does not touch this folder. Each member's theme is in
+`preferences.ini` in the same folder, outside the vaults and not encrypted.
 
 ## Messages and what to do
 
