@@ -8,7 +8,7 @@ from config.settings import CAPTURE_NO_DRIVER
 from src.capture import tablet
 from src.capture.pen_input import wintab_installed
 from src.capture.tablet import SignatureCaptureWidget
-from src.gui.styles import ACCENT, ACCENT_DARK, PRIMARY_LIGHT, STYLE
+from src.gui.styles import colors, stylesheet
 
 TEXT = {
     "en": {
@@ -52,11 +52,11 @@ class CollectDialog(QDialog):
         self.setModal(True)
         # Secondary button needs an explicit background since 'ghost' renders transparent.
         self.setStyleSheet(
-            STYLE
+            stylesheet()     # the signed-in member's theme
             + 'QLabel[role="status-success"] { font-size: 24px; }'
-            + f'QPushButton[role="secondary"] {{ background-color: {PRIMARY_LIGHT}; '
-              f'border: 1px solid {ACCENT}; }}'
-            + f'QPushButton[role="secondary"]:hover {{ background-color: {ACCENT_DARK}; }}')
+            + f'QPushButton[role="secondary"] {{ background-color: {colors["PRIMARY_LIGHT"]}; '
+              f'border: 1px solid {colors["ACCENT"]}; }}'
+            + f'QPushButton[role="secondary"]:hover {{ background-color: {colors["ACCENT_DARK"]}; }}')
 
         self.counter = _role(QLabel(), "hero-title")
         self.capture = SignatureCaptureWidget(self)

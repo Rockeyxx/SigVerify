@@ -1,13 +1,13 @@
 """Password input with visibility toggle, live rule hint, and random generator."""
 
-from PyQt5.QtCore import QPointF, Qt
+from PyQt5.QtCore import QEvent, QPointF, Qt
 from PyQt5.QtGui import QColor, QIcon, QPainter, QPen, QPixmap
 from PyQt5.QtWidgets import (
     QApplication, QDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout
 )
 
 from src.database.db_manager import generate_password, password_problem
-from src.gui.styles import DANGER, SUCCESS, TEXT_MUTED
+from src.gui.styles import colors
 
 NO_RECOVERY_WARNING = ("This password unlocks your copy of the vault's key. It cannot be "
                        "recovered. Write it down or keep it in a password manager now.")
@@ -19,9 +19,9 @@ def _eye_icon(crossed: bool) -> QIcon:
     pixmap.fill(Qt.transparent)
     painter = QPainter(pixmap)
     painter.setRenderHint(QPainter.Antialiasing)
-    painter.setPen(QPen(QColor(TEXT_MUTED), 2.5))
+    painter.setPen(QPen(QColor(colors["TEXT_MUTED"]), 2.5))
     painter.drawEllipse(QPointF(16, 16), 13, 7.5)
-    painter.setBrush(QColor(TEXT_MUTED))
+    painter.setBrush(QColor(colors["TEXT_MUTED"]))
     painter.drawEllipse(QPointF(16, 16), 4, 4)
     if crossed:
         painter.drawLine(5, 27, 27, 5)
@@ -44,6 +44,11 @@ class PasswordField(QLineEdit):
         self.setEchoMode(QLineEdit.Normal if visible else QLineEdit.Password)
         self.eye.setIcon(_eye_icon(crossed=visible))
         self.eye.setToolTip("Hide password" if visible else "Show password")
+
+    def changeEvent(self, event):
+        if event.type() == QEvent.StyleChange:    # the theme changed: redraw the eye in its colours
+            self.eye.setIcon(_eye_icon(crossed=self.echoMode() != QLineEdit.Password))
+        super().changeEvent(event)
 
     def hideEvent(self, event):
         if self.echoMode() != QLineEdit.Password:   # Qt also sends this at exit, after Python cleared self.eye
@@ -87,7 +92,9 @@ def new_password_helpers(field, confirm):
     def update_hint(text):
         problem = password_problem(text) if text else None
         hint.setText(problem or ("Long enough" if text else ""))
-        hint.setStyleSheet(f"color: {DANGER if problem else SUCCESS};")
+        hint.setProperty("role", "hint-bad" if problem else "hint-good")
+        hint.style().unpolish(hint)
+        hint.style().polish(hint)
 
     field.textChanged.connect(update_hint)
 

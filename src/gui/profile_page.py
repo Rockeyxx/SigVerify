@@ -2,10 +2,11 @@
 
 from PyQt5.QtCore import pyqtSignal
 from PyQt5.QtWidgets import (
-    QWidget, QVBoxLayout, QLabel, QLineEdit, QPushButton
+    QComboBox, QWidget, QVBoxLayout, QLabel, QLineEdit, QPushButton
 )
 
 import src.gui.storage as storage
+from src.gui import preferences, styles
 from src.gui.password_field import PasswordField, new_password_helpers
 
 
@@ -56,6 +57,12 @@ class ProfilePage(QWidget):
         self.statusLabel.setWordWrap(True)   # long messages must not widen the window
         layout.addWidget(self.statusLabel)
 
+        layout.addWidget(self._section_label("THEME"))
+        self.themeBox = QComboBox()
+        self.themeBox.addItems(styles.THEMES)
+        self.themeBox.currentTextChanged.connect(self._choose_theme)
+        layout.addWidget(self.themeBox)
+
         layout.addStretch()
         self.setLayout(layout)
 
@@ -72,6 +79,13 @@ class ProfilePage(QWidget):
         self.confirmNewPasswordInput.clear()
         self.currentPasswordInput.clear()
         self.statusLabel.setText("")
+        self.themeBox.blockSignals(True)     # showing the saved choice is not choosing it
+        self.themeBox.setCurrentText(preferences.theme_for(self.current_username))
+        self.themeBox.blockSignals(False)
+
+    def _choose_theme(self, name):
+        styles.apply_theme(name)
+        preferences.remember_theme(self.current_username, name)
 
     def _handle_save(self):
         new_full_name = self.fullNameInput.text().strip()
@@ -95,6 +109,7 @@ class ProfilePage(QWidget):
             return
 
         self.current_username = updated_employee["username"]
+        preferences.remember_theme(self.current_username, self.themeBox.currentText())   # follows a new User ID
         self._set_success(message)
         self.newPasswordInput.clear()
         self.confirmNewPasswordInput.clear()
